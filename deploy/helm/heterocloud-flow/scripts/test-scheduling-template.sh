@@ -23,8 +23,13 @@ for component in prometheus grafana; do
 done
 
 for component in api matchmaker signaling; do
-  grep -q '^      nodeSelector:$' "$tmp_dir/${component}.yaml"
-  grep -q 'database.heteronetwork.io/proxy-ready: "true"' "$tmp_dir/${component}.yaml"
+  ! grep -q '^      nodeSelector:$' "$tmp_dir/${component}.yaml"
+  grep -q '^          requiredDuringSchedulingIgnoredDuringExecution:$' "$tmp_dir/${component}.yaml"
+  for node in example-peer-a1 example-peer-3 example-node-1 example-node-2 example-vm-1; do
+    grep -q -- "- \"$node\"" "$tmp_dir/${component}.yaml"
+  done
+  ! grep -q -- '- "example-peer-b"' "$tmp_dir/${component}.yaml"
+  ! grep -q -- '- "mizuame"' "$tmp_dir/${component}.yaml"
 done
 
 for component in livekit prometheus grafana; do
