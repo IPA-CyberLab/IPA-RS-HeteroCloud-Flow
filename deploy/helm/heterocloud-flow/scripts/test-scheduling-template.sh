@@ -47,18 +47,13 @@ for component in livekit prometheus grafana; do
   ! grep -q '^      nodeSelector:' "$tmp_dir/${component}.yaml"
 done
 
-test "$(grep -c '^  replicas: 2$' "$tmp_dir/coturn.yaml")" -eq 2
+test "$(grep -c '^  replicas: 4$' "$tmp_dir/coturn.yaml")" -eq 2
 test "$(grep -c '^          nodeTaintsPolicy: Honor$' "$tmp_dir/coturn.yaml")" -eq 2
-! grep -q '^      nodeSelector:$' "$tmp_dir/coturn.yaml"
-for node in example-peer-a1 example-node-5; do
-  test "$(grep -c -- "- \"$node\"" "$tmp_dir/coturn.yaml")" -eq 2
-done
-for node in example-node-1 example-node-2 example-peer-3; do
-  ! grep -q -- "- \"$node\"" "$tmp_dir/coturn.yaml"
-done
+grep -q '^      nodeSelector:$' "$tmp_dir/coturn.yaml"
+grep -q 'networking.heteronetwork.io/public-ingress: "true"' "$tmp_dir/coturn.yaml"
 
-test "$(grep -c '^  minAvailable: 4$' "$tmp_dir/pdb.yaml")" -eq 4
-test "$(grep -c '^  minAvailable: 2$' "$tmp_dir/pdb.yaml")" -eq 1
+test "$(grep -c '^  minAvailable: 4$' "$tmp_dir/pdb.yaml")" -eq 5
+! grep -q '^  minAvailable: 2$' "$tmp_dir/pdb.yaml"
 
 helm template flow "$chart_dir" -f "$environment_values" \
   --namespace heterocloud-flow >"$tmp_dir/all.yaml"
