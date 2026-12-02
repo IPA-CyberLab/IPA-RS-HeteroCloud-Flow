@@ -4,12 +4,10 @@ on:
   push:
     paths:
       - 'deploy/helm/heterocloud-flow/**'
-      - 'deploy/environments/heteronet/**'
       - '.github/workflows/helm-scheduling.yml'
   pull_request:
     paths:
       - 'deploy/helm/heterocloud-flow/**'
-      - 'deploy/environments/heteronet/**'
       - '.github/workflows/helm-scheduling.yml'
   workflow_dispatch:
 

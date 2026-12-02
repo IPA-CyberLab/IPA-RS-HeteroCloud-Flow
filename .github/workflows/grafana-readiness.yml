@@ -4,13 +4,13 @@ on:
     branches: [master, codex/grafana-readiness-ci, codex/grafana-latency-budget]
     paths:
       - 'deploy/helm/heterocloud-flow/**'
-      - 'deploy/environments/heteronet/values.yaml'
+      - 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'
       - 'scripts/test-grafana-readiness-e2e.py'
       - '.github/workflows/grafana-readiness.yml'
   pull_request:
     paths:
       - 'deploy/helm/heterocloud-flow/**'
-      - 'deploy/environments/heteronet/values.yaml'
+      - 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'
       - 'scripts/test-grafana-readiness-e2e.py'
       - '.github/workflows/grafana-readiness.yml'
   workflow_dispatch:

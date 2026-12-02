@@ -4,13 +4,13 @@ on:
     branches: [master, codex/postgres-dcs-alerts]
     paths:
       - 'deploy/helm/heterocloud-flow/**'
-      - 'deploy/environments/heteronet/values.yaml'
+      - 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'
       - 'monitoring/postgres_dcs_alert_cases.py'
       - '.github/workflows/postgres-dcs-observability.yml'
   pull_request:
     paths:
       - 'deploy/helm/heterocloud-flow/**'
-      - 'deploy/environments/heteronet/values.yaml'
+      - 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'
       - 'monitoring/postgres_dcs_alert_cases.py'
       - '.github/workflows/postgres-dcs-observability.yml'
   workflow_dispatch:

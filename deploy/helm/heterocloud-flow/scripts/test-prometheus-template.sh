@@ -3,7 +3,7 @@ set -euo pipefail
 
 chart_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 repo_dir=$(cd "$chart_dir/../../.." && pwd)
-environment_values="$repo_dir/deploy/environments/heteronet/values.yaml"
+environment_values="$repo_dir/deploy/helm/heterocloud-flow/ci/scheduling-values.yaml"
 work_dir=$(mktemp -d)
 container=
 cleanup() {
@@ -33,7 +33,7 @@ grep -q '^  minAvailable: 1$' "$work_dir/rendered.yaml"
 grep -q 'loadBalancerClass: "heteronetwork.io/public"' "$work_dir/rendered.yaml"
 grep -q 'networking.heteronetwork.io/traffic-mode: "forwarded"' "$work_dir/rendered.yaml"
 grep -q 'networking.heteronetwork.io/ingress-replicas: "3"' "$work_dir/rendered.yaml"
-grep -q '10.250.0.0/16' "$work_dir/rendered.yaml"
+grep -q '198.51.100.0/24' "$work_dir/rendered.yaml"
 grep -q 'job_name: kubernetes-services-annotated' "$work_dir/rendered.yaml"
 grep -q -- '- argocd' "$work_dir/rendered.yaml"
 grep -q -- '- endpoints' "$work_dir/rendered.yaml"

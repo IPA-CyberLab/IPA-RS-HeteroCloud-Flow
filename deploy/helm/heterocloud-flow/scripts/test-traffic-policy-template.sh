@@ -4,7 +4,7 @@ set -euo pipefail
 chart_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 repo_dir=$(cd "$chart_dir/../../.." && pwd)
 test_values="$chart_dir/ci/test-values.yaml"
-environment_values="$repo_dir/deploy/environments/heteronet/values.yaml"
+environment_values="$repo_dir/deploy/helm/heterocloud-flow/ci/scheduling-values.yaml"
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT
 
@@ -13,7 +13,8 @@ helm template flow "$chart_dir" -f "$test_values" \
   --show-only templates/livekit.yaml >"$tmp_dir/livekit.yaml"
 helm template flow "$chart_dir" -f "$test_values" \
   --show-only templates/coturn.yaml >"$tmp_dir/coturn.yaml"
-helm template flow "$chart_dir" -f "$environment_values" >"$tmp_dir/heteronet.yaml"
+helm template flow "$chart_dir" -f "$environment_values" \
+  --set monitoring.prometheus.enabled=false --set monitoring.grafana.enabled=false >"$tmp_dir/heteronet.yaml"
 
 grep -A12 'name: heterocloud-flow-postgres-proxy' "$tmp_dir/heteronet.yaml" |
   grep -q 'internalTrafficPolicy: Local'
@@ -32,8 +33,8 @@ test "$(grep -c 'networking.heteronetwork.io/traffic-mode: direct' "$tmp_dir/tes
 test "$(grep -c 'networking.heteronetwork.io/traffic-mode: "direct"' "$tmp_dir/test.yaml")" -eq 1
 test "$(grep -c 'networking.heteronetwork.io/traffic-mode: direct' "$tmp_dir/heteronet.yaml")" -eq 2
 test "$(grep -c 'networking.heteronetwork.io/traffic-mode: "direct"' "$tmp_dir/heteronet.yaml")" -eq 2
-test "$(grep -c 'networking.heteronetwork.io/traffic-mode: "forwarded"' "$tmp_dir/heteronet.yaml")" -eq 3
-test "$(grep -c 'externalTrafficPolicy: Cluster' "$tmp_dir/heteronet.yaml")" -eq 3
+test "$(grep -c 'networking.heteronetwork.io/traffic-mode: "forwarded"' "$tmp_dir/heteronet.yaml")" -eq 4
+test "$(grep -c 'externalTrafficPolicy: Cluster' "$tmp_dir/heteronet.yaml")" -eq 4
 test "$(grep -c 'loadBalancerSourceRanges:' "$tmp_dir/heteronet.yaml")" -eq 2
 grep -q 'use_external_ip: true' "$tmp_dir/test.yaml"
 grep -q 'use_external_ip: true' "$tmp_dir/heteronet.yaml"
@@ -42,8 +43,8 @@ grep -q 'advertise_internal_ip: true' "$tmp_dir/heteronet.yaml"
 grep -q 'allow_tcp_fallback: true' "$tmp_dir/test.yaml"
 grep -q 'allow_tcp_fallback: true' "$tmp_dir/heteronet.yaml"
 grep -q '"turn-a.example.test:3478"' "$tmp_dir/test.yaml"
-grep -q '"flow.heterocloud.example.com:3478"' "$tmp_dir/heteronet.yaml"
-grep -q 'turn:flow.heterocloud.example.com:3479?transport=udp' "$tmp_dir/heteronet.yaml"
+grep -q '"turn-a.example.test:3478"' "$tmp_dir/heteronet.yaml"
+grep -q 'turn:turn-b.example.test:3479?transport=udp' "$tmp_dir/heteronet.yaml"
 ! grep -q 'use_external_ip: false' "$tmp_dir/test.yaml"
 ! grep -q 'use_external_ip: false' "$tmp_dir/heteronet.yaml"
 

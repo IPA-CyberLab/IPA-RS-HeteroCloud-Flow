@@ -71,7 +71,7 @@ def main():
     rendered = subprocess.check_output([
         "helm", "template", "heterocloud-flow", str(ROOT / "deploy/helm/heterocloud-flow"),
         "--namespace", "heterocloud-flow", "--values",
-        str(ROOT / "deploy/environments/heteronet/values.yaml"),
+        str(ROOT / "deploy/helm/heterocloud-flow/ci/scheduling-values.yaml"),
         "--show-only", "templates/grafana.yaml",
     ], text=True)
     deployments = [d for d in yaml.safe_load_all(rendered) if d and d.get("kind") == "Deployment"]

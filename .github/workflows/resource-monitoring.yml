@@ -5,13 +5,13 @@ on:
     paths:
       - 'monitoring/**'
       - 'deploy/helm/heterocloud-flow/**'
-      - 'deploy/environments/heteronet/values.yaml'
+      - 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'
       - '.github/workflows/resource-monitoring.yml'
   pull_request:
     paths:
       - 'monitoring/**'
       - 'deploy/helm/heterocloud-flow/**'
-      - 'deploy/environments/heteronet/values.yaml'
+      - 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'
       - '.github/workflows/resource-monitoring.yml'
   workflow_dispatch:
 permissions:

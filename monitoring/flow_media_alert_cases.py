@@ -8,7 +8,7 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 rendered = subprocess.check_output([
     'helm', 'template', 'heterocloud-flow', str(ROOT / 'deploy/helm/heterocloud-flow'),
-    '-n', 'heterocloud-flow', '-f', str(ROOT / 'deploy/environments/heteronet/values.yaml'),
+    '-n', 'heterocloud-flow', '-f', str(ROOT / 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'),
 ], text=True)
 objects = [value for value in yaml.safe_load_all(rendered) if value]
 config = next(value for value in objects if value['kind'] == 'ConfigMap'

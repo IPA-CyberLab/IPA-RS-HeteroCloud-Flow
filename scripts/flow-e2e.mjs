@@ -6,7 +6,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import process from "node:process";
 
-const apiUrl = (process.env.FLOW_API_URL || "https://flow.heterocloud.example.com").replace(/\/$/, "");
+const deploymentUrl = process.env.FLOW_API_URL;
+if (!deploymentUrl) throw new Error("Set FLOW_API_URL to the deployment API origin");
+const apiUrl = deploymentUrl.replace(/\/$/, "");
 const durationSeconds = numberEnv("FLOW_DURATION_SECONDS", 600, 10, 86_400);
 const intervalSeconds = numberEnv("FLOW_INTERVAL_SECONDS", 30, 5, 3_600);
 const requestTimeoutMs = numberEnv("FLOW_REQUEST_TIMEOUT_MS", 30_000, 1_000, 120_000);

@@ -7,7 +7,7 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 output = subprocess.check_output([
     'helm', 'template', 'heterocloud-flow', str(ROOT / 'deploy/helm/heterocloud-flow'),
-    '-n', 'heterocloud-flow', '-f', str(ROOT / 'deploy/environments/heteronet/values.yaml'),
+    '-n', 'heterocloud-flow', '-f', str(ROOT / 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'),
     '--set', 'monitoring.resourceExporter.storageHealth.enabled=true',
 ], text=True)
 objects = [value for value in yaml.safe_load_all(output) if value]

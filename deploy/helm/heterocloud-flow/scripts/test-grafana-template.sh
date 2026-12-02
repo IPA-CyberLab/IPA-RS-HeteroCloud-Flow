@@ -3,7 +3,7 @@ set -euo pipefail
 
 chart_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 repo_dir=$(cd "$chart_dir/../../.." && pwd)
-environment_values="$repo_dir/deploy/environments/heteronet/values.yaml"
+environment_values="$repo_dir/deploy/helm/heterocloud-flow/ci/scheduling-values.yaml"
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
 
@@ -27,7 +27,7 @@ grep -q '^  minAvailable: 1$' "$work_dir/grafana.yaml"
 grep -q 'loadBalancerClass: "heteronetwork.io/public"' "$work_dir/grafana.yaml"
 grep -q 'networking.heteronetwork.io/traffic-mode: "forwarded"' "$work_dir/grafana.yaml"
 grep -q 'networking.heteronetwork.io/ingress-replicas: "3"' "$work_dir/grafana.yaml"
-grep -q '10.250.0.0/16' "$work_dir/grafana.yaml"
+grep -q '198.51.100.0/24' "$work_dir/grafana.yaml"
 grep -q 'name: heterocloud-flow-grafana' "$work_dir/grafana.yaml"
 grep -q 'key: database-url' "$work_dir/grafana.yaml"
 grep -q 'key: secret-key' "$work_dir/grafana.yaml"
@@ -82,7 +82,7 @@ helm template heterocloud-flow "$chart_dir" \
   --show-only templates/networkpolicy.yaml > "$work_dir/networkpolicy.yaml"
 grep -q 'name: heterocloud-flow-grafana' "$work_dir/networkpolicy.yaml"
 grep -q 'port: 13000' "$work_dir/networkpolicy.yaml"
-grep -q 'cidr: "10.250.0.0/16"' "$work_dir/networkpolicy.yaml"
+grep -q 'cidr: "10.200.0.0/24"' "$work_dir/networkpolicy.yaml"
 
 if helm template heterocloud-flow "$chart_dir" \
   --namespace heterocloud-flow \

@@ -320,7 +320,7 @@ from 1:1 NAT mapping. The HeteroNetwork overlay uses `direct-public`: the VPN
 address directly. The chart restricts scheduling to the mapped node set and
 fails pod startup when the current host IP is not mapped.
 
-[`deploy/environments/heteronet/values.yaml`](deploy/environments/heteronet/values.yaml)
+[`deployment-values.yaml`](deployment-values.yaml)
 enables host networking so each Rust process reaches the node-local PostgreSQL
 HAProxy at `127.0.0.1:25432`. Database clients select nodes labeled
 `database.heteronetwork.io/proxy-ready=true`; LiveKit and Prometheus remain
@@ -350,3 +350,8 @@ Actions.
   over to an alternate URL when the primary endpoint cannot be reached.
 - Coturn direct mode requires at least three reachable public-IP-owning nodes
   for the default replica count.
+
+## Deployment configuration
+
+Keep production endpoints, host inventories, runtime values, and incident evidence in access-controlled deployment storage. Supply installation-specific settings through environment variables or a private Helm values file. Public examples use documentation addresses.
+Set `FLOW_API_URL` for the live Flow verification script. The chart tests use synthetic deployment values.

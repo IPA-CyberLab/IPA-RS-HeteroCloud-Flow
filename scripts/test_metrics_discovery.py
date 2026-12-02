@@ -13,7 +13,7 @@ CHART = ROOT / "deploy/helm/heterocloud-flow"
 def render(*args):
     return list(yaml.safe_load_all(subprocess.check_output([
         "helm", "template", "heterocloud-flow", str(CHART),
-        "-f", str(ROOT / "deploy/environments/heteronet/values.yaml"),
+        "-f", str(ROOT / "deploy/helm/heterocloud-flow/ci/scheduling-values.yaml"),
         *args,
     ], text=True)))
 

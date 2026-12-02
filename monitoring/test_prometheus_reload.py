@@ -9,7 +9,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CHART = ROOT / 'deploy/helm/heterocloud-flow'
-VALUES = ROOT / 'deploy/environments/heteronet/values.yaml'
+VALUES = ROOT / 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'
 
 
 def render(chart, *options):

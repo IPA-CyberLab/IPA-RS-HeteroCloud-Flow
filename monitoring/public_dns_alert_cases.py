@@ -9,7 +9,7 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 rendered = subprocess.check_output([
     'helm', 'template', 'heterocloud-flow', str(ROOT/'deploy/helm/heterocloud-flow'),
-    '-n', 'heterocloud-flow', '-f', str(ROOT/'deploy/environments/heteronet/values.yaml'),
+    '-n', 'heterocloud-flow', '-f', str(ROOT/'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'),
     '--set', 'monitoring.publicDnsQuorum.enabled=true',
 ], text=True)
 configmap = next(item for item in yaml.safe_load_all(rendered)

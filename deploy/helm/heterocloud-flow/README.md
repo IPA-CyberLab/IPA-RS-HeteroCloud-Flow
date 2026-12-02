@@ -70,7 +70,7 @@ helm dependency build deploy/helm/heterocloud-flow
 helm upgrade --install flow deploy/helm/heterocloud-flow \
   --namespace heterocloud \
   --create-namespace \
-  -f deploy/environments/heteronet/values.yaml
+  -f deployment-values.yaml
 ```
 
 The checked-in overlay uses the unified `flow.heterocloud.example.com` public

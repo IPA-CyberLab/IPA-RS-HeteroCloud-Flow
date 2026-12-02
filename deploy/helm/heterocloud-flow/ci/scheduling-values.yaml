@@ -1,0 +1,215 @@
+image:
+  repository: example.invalid/heterocloud-flow
+  tag: test
+secrets:
+  existingSecret: ''
+  create: true
+  values:
+    databaseUrl: postgres://flow:flow-test-password@heterocloud-flow-postgresql-pgpool:5432/flow
+    heterocloudProviderPublicKeysJson: '{"heterocloud-provider-1":"-----BEGIN PUBLIC
+      KEY-----\nMCowBQYDK2VwAyEAQnTjC0+B/djS2k/sebsW6/7yCb+Am2NFtI1EzKH/ZTA=\n-----END
+      PUBLIC KEY-----\n"}'
+    flowPrincipalContextHmacSecret: test-context-secret-that-is-at-least-thirty-two-bytes
+    livekitApiKey: flow-test
+    livekitApiSecret: test-livekit-secret-that-is-at-least-thirty-two-bytes
+    turnSharedSecret: test-turn-secret-that-is-at-least-thirty-two-bytes
+signaling:
+  publicUrls:
+  - wss://flow-a.example.test
+  - wss://flow-b.example.test
+  - wss://flow-c.example.test
+  publicService:
+    enabled: true
+    loadBalancerSourceRanges:
+    - 192.0.2.0/24
+  replicaCount: 4
+livekit:
+  publicUrls:
+  - wss://rtc-a.example.test
+  - wss://rtc-b.example.test
+  - wss://rtc-c.example.test
+  signal:
+    publicService:
+      enabled: true
+  replicaCount: 4
+  metrics:
+    discovery: true
+    urls: []
+api:
+  publicUrls:
+  - https://flow-a.example.test
+  - https://flow-b.example.test
+  - https://flow-c.example.test
+  publicService:
+    enabled: true
+    loadBalancerSourceRanges:
+    - 192.0.2.0/24
+  replicaCount: 4
+coturn:
+  realm: turn.example.test
+  publicHosts:
+  - turn-a.example.test
+  relayAddress:
+    mode: one-to-one-nat
+    mappings:
+    - nodeName: fixture-node-2
+      publicIp: 198.51.100.21
+      privateIp: 10.200.0.21
+    - nodeName: fixture-node-4
+      publicIp: 198.51.100.22
+      privateIp: 10.200.0.22
+  replicaCount: 2
+  placementClass: turn
+  relayPortMin: 50000
+  relayPortMax: 50100
+  additionalPools:
+  - name: secondary
+    replicaCount: 2
+    servicePort: 3479
+    relayPortMin: 50200
+    relayPortMax: 50300
+    metricsPort: 9642
+  metrics:
+    discovery: true
+    urls: []
+  additionalPublicHosts:
+  - turn-b.example.test
+redis:
+  master:
+    persistence:
+      enabled: false
+    pdb:
+      create: true
+      minAvailable: 1
+  replica:
+    persistence:
+      enabled: false
+    replicaCount: 3
+    podAntiAffinityPreset: hard
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: 'true'
+    tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+    pdb:
+      create: true
+      minAvailable: 1
+  enabled: true
+  sentinel:
+    quorum: 3
+    downAfterMilliseconds: 2000
+    failoverTimeout: 10000
+    parallelSyncs: 2
+    automateClusterRecovery: true
+postgresql-ha:
+  enabled: false
+  postgresql:
+    username: flow
+    password: flow-test-password
+    postgresPassword: postgres-test-password
+    database: flow
+    repmgrPassword: repmgr-test-password
+    persistence:
+      enabled: false
+  pgpool:
+    adminPassword: pgpool-test-password
+    srCheckPassword: flow-test-password
+topologySpread:
+  maxSkew: 1
+  whenUnsatisfiable: DoNotSchedule
+matchmaker:
+  replicaCount: 4
+database:
+  proxy:
+    enabled: true
+    port: 25432
+    addresses:
+    - 192.0.2.21
+    - 192.0.2.22
+    - 192.0.2.23
+    - 192.0.2.24
+    endpointNodeNames:
+      192.0.2.21: fixture-node-1
+      192.0.2.22: fixture-node-2
+      192.0.2.23: fixture-node-3
+      192.0.2.24: fixture-node-4
+  migrationJob:
+    enabled: true
+  migrateOnApiStart: false
+monitoring:
+  postgresDcs:
+    enabled: true
+    targets:
+    - 192.0.2.31:9443
+    - 192.0.2.32:9443
+    expectedActivePeers: 2
+  securityInventory:
+    enabled: true
+    targets:
+    - 192.0.2.35:9811
+    maxAgeSeconds: 900
+  resourceExporter:
+    enabled: true
+    strictNodeSeparation: true
+    image: resource-exporter.example.test/metrics@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    nodeSelector:
+      monitoring.heteronetwork.io/ha: 'true'
+    metricsSourceCidrs:
+    - 198.51.100.0/24
+    databaseCidrs:
+    - 192.0.2.0/24
+  prometheus:
+    enabled: true
+    replicaCount: 3
+    service:
+      type: LoadBalancer
+      loadBalancerClass: heteronetwork.io/public
+      ingressReplicas: 3
+      loadBalancerSourceRanges:
+      - 198.51.100.0/24
+    vpnAccess:
+      enabled: true
+      sourceCidrs:
+      - 10.200.0.0/24
+    heteronetwork:
+      enabled: true
+      agentMetricsPort: 9781
+      interface: wg-example
+    additionalScrapeNamespaces:
+    - argocd
+    - longhorn-system
+    retentionTime: 6h
+    retentionSize: 512MB
+    storage:
+      type: hostPath
+      hostPath: /var/lib/prometheus-fixture
+    allowedNodes:
+    - fixture-node-1
+    - fixture-node-2
+    - fixture-node-3
+    podDisruptionBudget:
+      enabled: true
+      minAvailable: 1
+  grafana:
+    enabled: true
+    replicaCount: 3
+    listenPort: 13000
+    anonymousViewerEnabled: true
+    service:
+      type: LoadBalancer
+      loadBalancerClass: heteronetwork.io/public
+      ingressReplicas: 3
+      loadBalancerSourceRanges:
+      - 198.51.100.0/24
+    vpnAccess:
+      enabled: true
+      sourceCidrs:
+      - 10.200.0.0/24
+    allowedNodes:
+    - fixture-node-1
+    - fixture-node-2
+    - fixture-node-3
+    podDisruptionBudget:
+      enabled: true
+      minAvailable: 1

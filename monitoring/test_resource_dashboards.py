@@ -13,7 +13,7 @@ class DashboardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         output = subprocess.check_output(['helm', 'template', 'heterocloud-flow', str(CHART), '-n', 'heterocloud-flow',
-                                          '-f', str(ROOT / 'deploy/environments/heteronet/values.yaml')], text=True)
+                                          '-f', str(ROOT / 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml')], text=True)
         cls.objects = [o for o in yaml.safe_load_all(output) if o]
         cls.dashboards = {key: json.loads(value) for obj in cls.objects if obj['kind'] == 'ConfigMap'
                           for key, value in obj.get('data', {}).items() if key.endswith('.json')}
@@ -84,7 +84,7 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual(toleration['tolerationSeconds'], 30)
 
         command = ['helm', 'template', 'heterocloud-flow', str(CHART), '-n', 'heterocloud-flow',
-                   '-f', str(ROOT / 'deploy/environments/heteronet/values.yaml')]
+                   '-f', str(ROOT / 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml')]
         flexible = subprocess.check_output(command + ['--set', 'monitoring.resourceExporter.strictNodeSeparation=false'], text=True)
         objects = [o for o in yaml.safe_load_all(flexible) if o]
         alternate = next(o for o in objects if o['kind'] == 'Deployment' and o['metadata']['name'].endswith('-resources'))
@@ -99,7 +99,7 @@ class DashboardTests(unittest.TestCase):
                  and o['metadata']['name'].endswith('-resources-storage-health')]
         self.assertEqual(roles, [])
         output = subprocess.check_output(['helm', 'template', 'heterocloud-flow', str(CHART),
-            '-n', 'heterocloud-flow', '-f', str(ROOT / 'deploy/environments/heteronet/values.yaml'),
+            '-n', 'heterocloud-flow', '-f', str(ROOT / 'deploy/helm/heterocloud-flow/ci/scheduling-values.yaml'),
             '--set', 'monitoring.resourceExporter.storageHealth.enabled=true'], text=True)
         objects = [o for o in yaml.safe_load_all(output) if o]
         role = next(o for o in objects if o['kind'] == 'Role'
